@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Platform { INSTAGRAM YOUTUBE TIKTOK LINKEDIN X TWITCH }
+enum LeadStage { NEW CONTACTED REPLIED NEGOTIATION WON LOST }
+
+model Workspace {
+  id          String       @id @default(cuid())
+  name        String
+  members     User[]
+  influencers Influencer[]
+  brands      Brand[]
+  campaigns   Campaign[]
+  createdAt   DateTime     @default(now())
+}
+
+model User {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  role        String    @default("owner")
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id])
+}
+
+model Influencer {
+  id                 String    @id @default(cuid())
+  workspaceId        String
+  workspace          Workspace @relation(fields: [workspaceId], references: [id])
+  handle             String
+  platform           Platform
+  niche              String
+  followers          Int
+  engagementRate     Float
+  fakeFollowerPct    Float
+  contentQuality     Float
+  suspiciousScore    Float
+  roiPrediction      Float
+  audienceLocation   String
+  createdAt          DateTime @default(now())
+}
+
+model Brand {
+  id                   String    @id @default(cuid())
+  workspaceId          String
+  workspace            Workspace @relation(fields: [workspaceId], references: [id])
+  name                 String
+  niche                String
+  budgetEstimate       Float
+  campaignFrequency    String
+  partnershipScore     Float
+  website              String?
+  email                String?
+  linkedin             String?
+  createdAt            DateTime @default(now())
+}
+
+model Campaign {
+  id            String    @id @default(cuid())
+  workspaceId   String
+  workspace     Workspace @relation(fields: [workspaceId], references: [id])
+  brandId       String
+  name          String
+  spend         Float
+  revenue       Float
+  roi           Float
+  startDate     DateTime
+  endDate       DateTime
+  createdAt     DateTime @default(now())
+}
+
+model OutreachLead {
+  id             String    @id @default(cuid())
+  email          String
+  channel        String
+  stage          LeadStage @default(NEW)
+  openRate       Float      @default(0)
+  replyRate      Float      @default(0)
+  conversionRate Float      @default(0)
+  createdAt      DateTime   @default(now())
+}
